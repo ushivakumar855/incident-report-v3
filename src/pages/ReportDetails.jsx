@@ -16,6 +16,7 @@ import { FaUser, FaCalendar, FaFolder, FaArrowLeft, FaEdit, FaTrash, FaPlus } fr
 const ReportDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const userRole = localStorage.getItem('userRole');
     const [report, setReport] = useState(null);
     const [responders, setResponders] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -175,6 +176,7 @@ const ReportDetails = () => {
                             variant="danger" 
                             size="sm"
                             onClick={handleDeleteReport}
+                            disabled={userRole !== 'responder' || (report.Status !== 'Resolved' && report.Status !== 'Closed')}
                         >
                             <FaTrash /> Delete Report
                         </Button>

@@ -18,7 +18,6 @@ exports.getAllActions = async (req, res, next) => {
                 a.ReportID,
                 a.ActionDescription,
                 a.Timestamp,
-                a.ActionType,
                 resp.Name AS ResponderName,
                 resp.Role AS ResponderRole,
                 rep.Description AS ReportDescription,
@@ -56,7 +55,6 @@ exports.getActionsByReport = async (req, res, next) => {
                 a.ReportID,
                 a.ActionDescription,
                 a.Timestamp,
-                a.ActionType,
                 resp.Name AS ResponderName,
                 resp.Role AS ResponderRole,
                 resp.ContactInfo AS ResponderContact
@@ -88,8 +86,7 @@ exports.createAction = async (req, res, next) => {
         const {
             reportId,
             responderId,
-            actionDescription,
-            actionType = 'Investigation'
+            actionDescription
         } = req.body;
         
         // Validation
@@ -131,11 +128,11 @@ exports.createAction = async (req, res, next) => {
         
         // Use stored procedure to add action
         console.log('⚙️ [STORED PROCEDURE] Calling sp_AddAction...');
-        console.log(`📋 Parameters: ReportID=${reportId}, ResponderID=${responderId}, ActionType=${actionType}`);
+        console.log(`📋 Parameters: ReportID=${reportId}, ResponderID=${responderId}`);
         
         await db.query(
-            'CALL sp_AddAction(?, ?, ?, ?)',
-            [reportId, responderId, actionDescription, actionType]
+            'CALL sp_AddAction(?, ?, ?)',
+            [reportId, responderId, actionDescription]
         );
         
         console.log('✅ [STORED PROCEDURE] sp_AddAction executed successfully');
@@ -160,7 +157,6 @@ exports.createAction = async (req, res, next) => {
                 a.ReportID,
                 a.ActionDescription,
                 a.Timestamp,
-                a.ActionType,
                 resp.Name AS ResponderName,
                 resp.Role AS ResponderRole
             FROM actionstaken a
@@ -196,7 +192,6 @@ exports.getActionById = async (req, res, next) => {
                 a.ReportID,
                 a.ActionDescription,
                 a.Timestamp,
-                a.ActionType,
                 resp.Name AS ResponderName,
                 resp.Role AS ResponderRole,
                 resp.ContactInfo AS ResponderContact,

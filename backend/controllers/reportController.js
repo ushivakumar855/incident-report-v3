@@ -136,7 +136,6 @@ exports.getReportById = async (req, res, next) => {
                 a.ReportID,
                 a.ActionDescription,
                 a.Timestamp,
-                a.ActionType,
                 resp.Name AS ResponderName,
                 resp.Role AS ResponderRole,
                 resp.ContactInfo AS ResponderContact
