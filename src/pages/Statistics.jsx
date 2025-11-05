@@ -166,9 +166,6 @@ const Statistics = () => {
             <Row className="mt-4">
                 <Col md={6}>
                     <Card className="shadow">
-                        <Card.Header className="bg-info text-white">
-                            <h5 className="mb-0">��� Key Metrics</h5>
-                        </Card.Header>
                         <Card.Body>
                             <div className="d-flex justify-content-between mb-2">
                                 <span>Resolution Rate:</span>
@@ -196,9 +193,6 @@ const Statistics = () => {
                 </Col>
                 <Col md={6}>
                     <Card className="shadow">
-                        <Card.Header className="bg-warning text-dark">
-                            <h5 className="mb-0">⚡ Quick Stats</h5>
-                        </Card.Header>
                         <Card.Body>
                             <div className="d-flex justify-content-between mb-2">
                                 <span>Most Common Category:</span>

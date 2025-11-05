@@ -63,7 +63,7 @@ exports.getCategoryById = async (req, res, next) => {
 // @access  Protected (Admin)
 exports.createCategory = async (req, res, next) => {
     try {
-        const { name, role, contactInfo } = req.body;
+        const { name, role, contactInfo, description } = req.body;
         
         if (!name || !role) {
             return res.status(400).json({
@@ -73,9 +73,9 @@ exports.createCategory = async (req, res, next) => {
         }
         
         const [result] = await db.query(`
-            INSERT INTO categories (Name, Role, ContactInfo)
-            VALUES (?, ?, ?)
-        `, [name, role, contactInfo]);
+            INSERT INTO categories (Name, Role, ContactInfo, Description)
+            VALUES (?, ?, ?, ?)
+        `, [name, role, contactInfo, description || null]);
         
         const [newCategory] = await db.query(
             'SELECT * FROM categories WHERE CategoryID = ?',
@@ -89,6 +89,101 @@ exports.createCategory = async (req, res, next) => {
         });
     } catch (error) {
         console.error('Error in createCategory:', error);
+        next(error);
+    }
+};
+
+// @desc    Update category
+// @route   PUT /api/categories/:id
+// @access  Protected (Responder)
+exports.updateCategory = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { name, role, contactInfo, description } = req.body;
+        
+        if (!name || !role) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Name and Role are required'
+            });
+        }
+        
+        // Check if category exists
+        const [categories] = await db.query(
+            'SELECT * FROM categories WHERE CategoryID = ?',
+            [id]
+        );
+        
+        if (categories.length === 0) {
+            return res.status(404).json({
+                status: 'error',
+                message: 'Category not found'
+            });
+        }
+        
+        await db.query(`
+            UPDATE categories 
+            SET Name = ?, Role = ?, ContactInfo = ?, Description = ?
+            WHERE CategoryID = ?
+        `, [name, role, contactInfo, description || null, id]);
+        
+        const [updatedCategory] = await db.query(
+            'SELECT * FROM categories WHERE CategoryID = ?',
+            [id]
+        );
+        
+        res.status(200).json({
+            status: 'success',
+            message: 'Category updated successfully',
+            data: updatedCategory[0]
+        });
+    } catch (error) {
+        console.error('Error in updateCategory:', error);
+        next(error);
+    }
+};
+
+// @desc    Delete category
+// @route   DELETE /api/categories/:id
+// @access  Protected (Responder)
+exports.deleteCategory = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        
+        // Check if category exists
+        const [categories] = await db.query(
+            'SELECT * FROM categories WHERE CategoryID = ?',
+            [id]
+        );
+        
+        if (categories.length === 0) {
+            return res.status(404).json({
+                status: 'error',
+                message: 'Category not found'
+            });
+        }
+        
+        // Check if there are reports associated with this category
+        const [reports] = await db.query(
+            'SELECT COUNT(*) as count FROM reports WHERE CategoryID = ?',
+            [id]
+        );
+        
+        if (reports[0].count > 0) {
+            return res.status(400).json({
+                status: 'error',
+                message: 'Cannot delete category with associated reports'
+            });
+        }
+        
+        await db.query('DELETE FROM categories WHERE CategoryID = ?', [id]);
+        
+        res.status(200).json({
+            status: 'success',
+            message: 'Category deleted successfully'
+        });
+    } catch (error) {
+        console.error('Error in deleteCategory:', error);
         next(error);
     }
 };

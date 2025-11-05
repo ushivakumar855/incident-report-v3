@@ -72,7 +72,6 @@ CREATE TABLE actionstaken (
     ResponderID INT NOT NULL,
     ActionDescription TEXT NOT NULL,
     Timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-    ActionType ENUM('Investigation', 'Resolution', 'Follow-up', 'Closed') DEFAULT 'Investigation',
     FOREIGN KEY (ReportID) REFERENCES reports(ReportID) ON DELETE CASCADE,
     FOREIGN KEY (ResponderID) REFERENCES responders(ResponderID) ON DELETE RESTRICT,
     INDEX idx_report_action (ReportID),
@@ -85,7 +84,8 @@ CREATE TABLE audit_log (
     TableName VARCHAR(50),
     Operation ENUM('INSERT', 'UPDATE', 'DELETE'),
     RecordID INT,
-    ChangedBy VARCHAR(100),
+    ChangedBy INT,
+    ChangedByType ENUM('USER', 'RESPONDER'),
     ChangeDescription TEXT,
     Timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_table_operation (TableName, Operation)
@@ -164,12 +164,11 @@ END //
 CREATE PROCEDURE sp_AddAction(
     IN p_ReportID INT,
     IN p_ResponderID INT,
-    IN p_ActionDescription TEXT,
-    IN p_ActionType VARCHAR(20)
+    IN p_ActionDescription TEXT
 )
 BEGIN
-    INSERT INTO actionstaken (ReportID, ResponderID, ActionDescription, ActionType, Timestamp)
-    VALUES (p_ReportID, p_ResponderID, p_ActionDescription, p_ActionType, NOW());
+    INSERT INTO actionstaken (ReportID, ResponderID, ActionDescription, Timestamp)
+    VALUES (p_ReportID, p_ResponderID, p_ActionDescription, NOW());
     
     SELECT 'Action logged successfully' AS Message;
 END //
@@ -199,8 +198,8 @@ BEGIN
         ResolvedAt = NOW()
     WHERE ReportID = p_ReportID;
     
-    INSERT INTO actionstaken (ReportID, ResponderID, ActionDescription, ActionType)
-    VALUES (p_ReportID, p_ResponderID, p_ResolutionNotes, 'Closed');
+    INSERT INTO actionstaken (ReportID, ResponderID, ActionDescription)
+    VALUES (p_ReportID, p_ResponderID, p_ResolutionNotes);
     
     UPDATE responders 
     SET TotalResolved = TotalResolved + 1 
@@ -395,12 +394,12 @@ CALL sp_AssignResponder(5, 2);
 CALL sp_AssignResponder(7, 6);
 
 -- Add Actions
-CALL sp_AddAction(1, 2, 'Initial investigation started. Witnesses being interviewed.', 'Investigation');
-CALL sp_AddAction(2, 4, 'Plumber assigned to fix the leakage. Expected completion in 2 hours.', 'Resolution');
-CALL sp_AddAction(3, 3, 'Meeting scheduled with faculty and student to discuss grade concerns.', 'Investigation');
-CALL sp_AddAction(4, 5, 'Fire alarm inspection team dispatched immediately.', 'Investigation');
-CALL sp_AddAction(1, 2, 'Counseling session arranged for affected student.', 'Follow-up');
-CALL sp_AddAction(2, 4, 'Leakage fixed and area cleaned. Issue resolved.', 'Closed');
+CALL sp_AddAction(1, 2, 'Initial investigation started. Witnesses being interviewed.');
+CALL sp_AddAction(2, 4, 'Plumber assigned to fix the leakage. Expected completion in 2 hours.');
+CALL sp_AddAction(3, 3, 'Meeting scheduled with faculty and student to discuss grade concerns.');
+CALL sp_AddAction(4, 5, 'Fire alarm inspection team dispatched immediately.');
+CALL sp_AddAction(1, 2, 'Counseling session arranged for affected student.');
+CALL sp_AddAction(2, 4, 'Leakage fixed and area cleaned. Issue resolved.');
 
 -- Resolve Some Reports
 CALL sp_ResolveReport(2, 4, 'Water leakage fixed successfully. Area is now safe.');
@@ -483,7 +482,6 @@ SELECT
     r.ReportID,
     r.Description AS ReportDescription,
     a.ActionDescription,
-    a.ActionType,
     resp.Name AS ActionBy,
     a.Timestamp AS ActionTime
 FROM reports r

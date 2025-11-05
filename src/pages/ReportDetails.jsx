@@ -16,6 +16,7 @@ import { FaUser, FaCalendar, FaFolder, FaArrowLeft, FaEdit, FaTrash, FaPlus } fr
 const ReportDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const userRole = localStorage.getItem('userRole');
     const [report, setReport] = useState(null);
     const [responders, setResponders] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -105,6 +106,9 @@ const ReportDetails = () => {
         );
     }
 
+    // Determine if current user can delete this report
+    const canDeleteReport = userRole === 'responder' && (report.Status === 'Resolved' || report.Status === 'Closed');
+
     return (
         <Container className="my-5">
             {/* Back Button */}
@@ -175,6 +179,7 @@ const ReportDetails = () => {
                             variant="danger" 
                             size="sm"
                             onClick={handleDeleteReport}
+                            disabled={!canDeleteReport}
                         >
                             <FaTrash /> Delete Report
                         </Button>

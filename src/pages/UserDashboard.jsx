@@ -11,7 +11,6 @@ import { reportAPI } from '../services/api';
 import { formatDate, handleAPIError } from '../utils/helpers';
 import { REPORT_STATUS_OPTIONS } from '../utils/constants';
 import LoadingSpinner from '../components/LoadingSpinner';
-import ReportCard from '../components/ReportCard';
 import StatusBadge from '../components/StatusBadge';
 import DashboardHeader from '../components/DashboardHeader';
 import { StatisticsCards, DetailedStatistics } from '../components/StatisticsCards';
@@ -19,7 +18,6 @@ import SubmitReport from './SubmitReport';
 import { FaPlus, FaList, FaChartBar, FaFilter } from 'react-icons/fa';
 
 const UserDashboard = () => {
-    const [recentReports, setRecentReports] = useState([]);
     const [allReports, setAllReports] = useState([]);
     const [stats, setStats] = useState({
         total: 0,
@@ -46,7 +44,6 @@ const UserDashboard = () => {
             const allReportsData = reportsRes.data.data;
             
             setAllReports(allReportsData);
-            setRecentReports(allReportsData.slice(0, 5));
             
             // ✅ Calculate statistics from actual report data
             const calculatedStats = {
