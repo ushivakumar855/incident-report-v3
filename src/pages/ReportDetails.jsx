@@ -106,6 +106,9 @@ const ReportDetails = () => {
         );
     }
 
+    // Determine if current user can delete this report
+    const canDeleteReport = userRole === 'responder' && (report.Status === 'Resolved' || report.Status === 'Closed');
+
     return (
         <Container className="my-5">
             {/* Back Button */}
@@ -176,7 +179,7 @@ const ReportDetails = () => {
                             variant="danger" 
                             size="sm"
                             onClick={handleDeleteReport}
-                            disabled={userRole !== 'responder' || (report.Status !== 'Resolved' && report.Status !== 'Closed')}
+                            disabled={!canDeleteReport}
                         >
                             <FaTrash /> Delete Report
                         </Button>
