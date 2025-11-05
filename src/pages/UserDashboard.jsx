@@ -306,64 +306,12 @@ const UserDashboard = () => {
                 {showStatistics && (
                     <Row className="mb-4">
                         <Col>
-                            <Card className="shadow">
-                                <Card.Header className="d-flex justify-content-between align-items-center bg-secondary text-white">
-                                    <h5 className="mb-0">📊 Detailed Statistics</h5>
-                                    <Button 
-                                        variant="light" 
-                                        size="sm"
-                                        onClick={() => setShowStatistics(false)}
-                                    >
-                                        Close
-                                    </Button>
-                                </Card.Header>
-                                <Card.Body>
-                                    <DetailedStatistics stats={stats} />
-                                </Card.Body>
-                            </Card>
+                            <DetailedStatistics stats={stats} />
                         </Col>
                     </Row>
                 )}
 
-                {/* Recent Reports - Always Visible */}
-                {!showAllReports && !showSubmitForm && (
-                    <Row>
-                        <Col>
-                            <Card className="shadow">
-                                <Card.Header className="d-flex justify-content-between align-items-center">
-                                    <h5 className="mb-0">📋 Recent Reports</h5>
-                                    <Button 
-                                        onClick={handleViewAllReports}
-                                        variant="outline-primary" 
-                                        size="sm"
-                                    >
-                                        View All
-                                    </Button>
-                                </Card.Header>
-                                <Card.Body>
-                                    {recentReports.length === 0 ? (
-                                        <div className="text-center py-5">
-                                            <p className="text-muted mb-3">No reports found.</p>
-                                            <Button onClick={handleToggleSubmitForm} variant="primary">
-                                                Submit Your First Report
-                                            </Button>
-                                        </div>
-                                    ) : (
-                                        <div>
-                                            {recentReports.map(report => (
-                                                <ReportCard 
-                                                    key={report.ReportID} 
-                                                    report={report}
-                                                    expandable={true}
-                                                />
-                                            ))}
-                                        </div>
-                                    )}
-                                </Card.Body>
-                            </Card>
-                        </Col>
-                    </Row>
-                )}
+
 
                 {/* Help Section */}
                 <Row className="mt-4">

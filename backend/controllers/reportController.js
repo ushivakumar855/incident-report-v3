@@ -433,7 +433,8 @@ exports.getReportsByStatus = async (req, res, next) => {
             results: reports.length,
             data: reports
         });
-    } catch (error) {
+    } 
+    catch (error) {
         console.error('❌ [ERROR] Error in getReportsByStatus:', error);
         next(error);
     }

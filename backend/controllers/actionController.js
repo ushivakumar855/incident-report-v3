@@ -26,7 +26,6 @@ exports.getAllActions = async (req, res, next) => {
             FROM actionstaken a
             INNER JOIN responders resp ON a.ResponderID = resp.ResponderID
             INNER JOIN reports rep ON a.ReportID = rep.ReportID
-            ORDER BY a.Timestamp DESC
         `);
         
         console.log(`✅ [JOIN QUERY] Retrieved ${actions.length} actions`);

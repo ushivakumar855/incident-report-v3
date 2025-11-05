@@ -4,7 +4,9 @@
 
 const db = require('../config/db');
 
-// Get all categories
+// @desc    Get all categories
+// @route   GET /api/categories
+// @access  Public
 exports.getAllCategories = async (req, res, next) => {
     try {
         const [categories] = await db.query(`
@@ -28,7 +30,9 @@ exports.getAllCategories = async (req, res, next) => {
     }
 };
 
-// Get category by ID
+// @desc    Get category by ID
+// @route   GET /api/categories/:id
+// @access  Public
 exports.getCategoryById = async (req, res, next) => {
     try {
         const { id } = req.params;
@@ -54,7 +58,9 @@ exports.getCategoryById = async (req, res, next) => {
     }
 };
 
-// Create new category
+// @desc    Create new category
+// @route   POST /api/categories
+// @access  Protected (Admin)
 exports.createCategory = async (req, res, next) => {
     try {
         const { name, role, contactInfo } = req.body;

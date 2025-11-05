@@ -4,7 +4,9 @@
 
 const db = require('../config/db');
 
-// Get all responders
+// @desc    Get all responders
+// @route   GET /api/responders
+// @access  Public
 exports.getAllResponders = async (req, res, next) => {
     try {
         console.log('👥 [RESPONDERS] Fetching all responders...');
@@ -29,6 +31,10 @@ exports.getAllResponders = async (req, res, next) => {
         
         console.log(`✅ [JOIN + AGGREGATE] Retrieved ${responders.length} responders with action counts`);
         console.log(`🔧 [FUNCTION CALL] fn_GetResponderScore() calculated for each responder`);
+        console.log(`📊 [PERFORMANCE SCORES] Responders ranked by score:`);
+        responders.forEach(r => {
+            console.log(`   • ${r.Name} (${r.Role}): ${r.PerformanceScore}%`);
+        });
         
         res.status(200).json({
             status: 'success',
@@ -41,7 +47,9 @@ exports.getAllResponders = async (req, res, next) => {
     }
 };
 
-// Get responder by ID
+// @desc    Get responder by ID
+// @route   GET /api/responders/:id
+// @access  Public
 exports.getResponderById = async (req, res, next) => {
     try {
         const { id } = req.params;
@@ -76,7 +84,9 @@ exports.getResponderById = async (req, res, next) => {
     }
 };
 
-// Create new responder
+// @desc    Create new responder
+// @route   POST /api/responders
+// @access  Protected (Admin)
 exports.createResponder = async (req, res, next) => {
     try {
         console.log('📝 [RESPONDER] Creating new responder...');

@@ -4,7 +4,9 @@
 
 const db = require('../config/db');
 
-// Get all users
+// @desc    Get all users
+// @route   GET /api/users
+// @access  Public
 exports.getAllUsers = async (req, res, next) => {
     try {
         const [users] = await db.query(`
@@ -28,7 +30,9 @@ exports.getAllUsers = async (req, res, next) => {
     }
 };
 
-// Get user by ID
+// @desc    Get user by ID
+// @route   GET /api/users/:id
+// @access  Public
 exports.getUserById = async (req, res, next) => {
     try {
         const { id } = req.params;
@@ -55,7 +59,9 @@ exports.getUserById = async (req, res, next) => {
     }
 };
 
-// Create new user
+// @desc    Create new user
+// @route   POST /api/users
+// @access  Public
 exports.createUser = async (req, res, next) => {
     try {
         const { pseudonym, campusDept, optionalContact } = req.body;

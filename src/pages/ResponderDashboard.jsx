@@ -201,7 +201,7 @@ const ResponderDashboard = () => {
                                 <Card.Header className="d-flex justify-content-between align-items-center bg-primary text-white">
                                     <h5 className="mb-0">📋 All Reports ({allReports.length})</h5>
                                     <Button 
-                                        variant="light" 
+                                        variant="outline-light" 
                                         size="sm"
                                         onClick={() => setShowAllReports(false)}
                                     >
@@ -276,21 +276,7 @@ const ResponderDashboard = () => {
                 {showStatistics && (
                     <Row className="mb-4">
                         <Col>
-                            <Card className="shadow">
-                                <Card.Header className="d-flex justify-content-between align-items-center bg-secondary text-white">
-                                    <h5 className="mb-0">📊 Detailed Statistics</h5>
-                                    <Button 
-                                        variant="light" 
-                                        size="sm"
-                                        onClick={() => setShowStatistics(false)}
-                                    >
-                                        Close
-                                    </Button>
-                                </Card.Header>
-                                <Card.Body>
-                                    <DetailedStatistics stats={stats} />
-                                </Card.Body>
-                            </Card>
+                            <DetailedStatistics stats={stats} />
                         </Col>
                     </Row>
                 )}
@@ -303,7 +289,7 @@ const ResponderDashboard = () => {
                                 <Card.Header className="d-flex justify-content-between align-items-center bg-success text-white">
                                     <h5 className="mb-0">👥 Active Responders ({responders.length})</h5>
                                     <Button 
-                                        variant="light" 
+                                        variant="outline-light" 
                                         size="sm"
                                         onClick={() => setShowResponders(false)}
                                     >
