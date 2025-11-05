@@ -138,8 +138,17 @@ exports.createAction = async (req, res, next) => {
         console.log('✅ [STORED PROCEDURE] sp_AddAction executed successfully');
         console.log('✅ [TRIGGER] trg_AfterInsertAction fired - Action logged in audit_log');
         
-        // Update report status to 'In Progress' if it's 'Pending'
-        if (reports[0].Status === 'Pending') {
+        // Update report status and assign responder if not already assigned
+        if (reports[0].Status === 'Pending' || !reports[0].ResponderID) {
+            console.log('🔄 [UPDATE] Updating report status and assigning responder...');
+            await db.query(`
+                UPDATE reports 
+                SET Status = 'In Progress', ResponderID = ?
+                WHERE ReportID = ?
+            `, [responderId, reportId]);
+            console.log('✅ [UPDATE] Report status updated to "In Progress" and responder assigned');
+            console.log('✅ [TRIGGER] trg_AfterUpdateReport fired - Status change logged');
+        } else if (reports[0].Status === 'Pending') {
             console.log('🔄 [UPDATE] Updating report status to "In Progress"...');
             await db.query(`
                 UPDATE reports 
