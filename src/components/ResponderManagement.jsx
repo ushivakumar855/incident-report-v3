@@ -4,7 +4,7 @@
 // Date: 2025-11-06
 // =============================================
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
     Container,
     Row,
@@ -27,7 +27,6 @@ import {
     FaTrash,
     FaSearch,
     FaCheck,
-    FaTimes,
     FaToggleOn,
     FaToggleOff
 } from 'react-icons/fa';
@@ -66,12 +65,8 @@ const ResponderManagement = () => {
     // Load responders on mount
     useEffect(() => {
         fetchResponders();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-
-    // Apply filters when responders or filters change
-    useEffect(() => {
-        applyFilters();
-    }, [responders, searchTerm, filterRole, filterDepartment, filterAvailability, sortField, sortOrder]);
 
     // Fetch all responders
     const fetchResponders = async () => {
@@ -88,7 +83,7 @@ const ResponderManagement = () => {
     };
 
     // Apply search and filters
-    const applyFilters = () => {
+    const applyFilters = useCallback(() => {
         let filtered = [...responders];
 
         // Search filter
@@ -140,7 +135,12 @@ const ResponderManagement = () => {
         });
 
         setFilteredResponders(filtered);
-    };
+    }, [responders, searchTerm, filterRole, filterDepartment, filterAvailability, sortField, sortOrder]);
+
+    // Apply filters when responders or filters change
+    useEffect(() => {
+        applyFilters();
+    }, [applyFilters]);
 
     // Get unique roles for filter dropdown
     const getUniqueRoles = () => {
