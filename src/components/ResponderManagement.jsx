@@ -4,7 +4,7 @@
 // Date: 2025-11-06
 // =============================================
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
     Container,
     Row,
@@ -31,6 +31,10 @@ import {
     FaToggleOff
 } from 'react-icons/fa';
 
+// Constants
+const MAX_FIELD_LENGTH = 100;
+const SUCCESS_MESSAGE_TIMEOUT = 3000;
+
 const ResponderManagement = () => {
     // State management
     const [responders, setResponders] = useState([]);
@@ -38,6 +42,7 @@ const ResponderManagement = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
+    const successTimeoutRef = useRef(null);
 
     // Form states
     const [showCreateModal, setShowCreateModal] = useState(false);
@@ -142,6 +147,18 @@ const ResponderManagement = () => {
         applyFilters();
     }, [applyFilters]);
 
+    // Helper to set success message with automatic timeout
+    const setSuccessMessage = (message) => {
+        // Clear previous timeout if exists
+        if (successTimeoutRef.current) {
+            clearTimeout(successTimeoutRef.current);
+        }
+        setSuccess(message);
+        successTimeoutRef.current = setTimeout(() => {
+            setSuccess(null);
+        }, SUCCESS_MESSAGE_TIMEOUT);
+    };
+
     // Get unique roles for filter dropdown
     const getUniqueRoles = () => {
         return [...new Set(responders.map(r => r.Role))].sort();
@@ -174,22 +191,22 @@ const ResponderManagement = () => {
 
         if (!formData.name || formData.name.trim() === '') {
             errors.name = 'Name is required';
-        } else if (formData.name.length > 100) {
-            errors.name = 'Name must be 100 characters or less';
+        } else if (formData.name.length > MAX_FIELD_LENGTH) {
+            errors.name = `Name must be ${MAX_FIELD_LENGTH} characters or less`;
         }
 
         if (!formData.role || formData.role.trim() === '') {
             errors.role = 'Role is required';
-        } else if (formData.role.length > 100) {
-            errors.role = 'Role must be 100 characters or less';
+        } else if (formData.role.length > MAX_FIELD_LENGTH) {
+            errors.role = `Role must be ${MAX_FIELD_LENGTH} characters or less`;
         }
 
-        if (formData.contactInfo && formData.contactInfo.length > 100) {
-            errors.contactInfo = 'Contact info must be 100 characters or less';
+        if (formData.contactInfo && formData.contactInfo.length > MAX_FIELD_LENGTH) {
+            errors.contactInfo = `Contact info must be ${MAX_FIELD_LENGTH} characters or less`;
         }
 
-        if (formData.department && formData.department.length > 100) {
-            errors.department = 'Department must be 100 characters or less';
+        if (formData.department && formData.department.length > MAX_FIELD_LENGTH) {
+            errors.department = `Department must be ${MAX_FIELD_LENGTH} characters or less`;
         }
 
         setFormErrors(errors);
@@ -205,11 +222,10 @@ const ResponderManagement = () => {
         setError(null);
         try {
             await responderAPI.create(formData);
-            setSuccess('Responder created successfully');
             setShowCreateModal(false);
             resetForm();
             await fetchResponders();
-            setTimeout(() => setSuccess(null), 3000);
+            setSuccessMessage('Responder created successfully');
         } catch (err) {
             setError(handleAPIError(err));
         } finally {
@@ -226,12 +242,11 @@ const ResponderManagement = () => {
         setError(null);
         try {
             await responderAPI.update(selectedResponder.ResponderID, formData);
-            setSuccess('Responder updated successfully');
             setShowEditModal(false);
             setSelectedResponder(null);
             resetForm();
             await fetchResponders();
-            setTimeout(() => setSuccess(null), 3000);
+            setSuccessMessage('Responder updated successfully');
         } catch (err) {
             setError(handleAPIError(err));
         } finally {
@@ -245,11 +260,10 @@ const ResponderManagement = () => {
         setError(null);
         try {
             await responderAPI.delete(selectedResponder.ResponderID);
-            setSuccess('Responder deleted successfully');
             setShowDeleteModal(false);
             setSelectedResponder(null);
             await fetchResponders();
-            setTimeout(() => setSuccess(null), 3000);
+            setSuccessMessage('Responder deleted successfully');
         } catch (err) {
             setError(handleAPIError(err));
         } finally {
@@ -263,9 +277,8 @@ const ResponderManagement = () => {
             await responderAPI.update(responder.ResponderID, {
                 isAvailable: !responder.IsAvailable
             });
-            setSuccess('Availability updated successfully');
             await fetchResponders();
-            setTimeout(() => setSuccess(null), 3000);
+            setSuccessMessage('Availability updated successfully');
         } catch (err) {
             setError(handleAPIError(err));
         }
@@ -596,7 +609,7 @@ const ResponderManagement = () => {
                                         onChange={handleInputChange}
                                         isInvalid={!!formErrors.name}
                                         placeholder="Enter responder name"
-                                        maxLength={100}
+                                        maxLength={MAX_FIELD_LENGTH}
                                     />
                                     <Form.Control.Feedback type="invalid">
                                         {formErrors.name}
@@ -615,7 +628,7 @@ const ResponderManagement = () => {
                                         onChange={handleInputChange}
                                         isInvalid={!!formErrors.role}
                                         placeholder="Enter role"
-                                        maxLength={100}
+                                        maxLength={MAX_FIELD_LENGTH}
                                     />
                                     <Form.Control.Feedback type="invalid">
                                         {formErrors.role}
@@ -634,7 +647,7 @@ const ResponderManagement = () => {
                                         onChange={handleInputChange}
                                         isInvalid={!!formErrors.contactInfo}
                                         placeholder="Enter contact info"
-                                        maxLength={100}
+                                        maxLength={MAX_FIELD_LENGTH}
                                     />
                                     <Form.Control.Feedback type="invalid">
                                         {formErrors.contactInfo}
@@ -651,7 +664,7 @@ const ResponderManagement = () => {
                                         onChange={handleInputChange}
                                         isInvalid={!!formErrors.department}
                                         placeholder="Enter department"
-                                        maxLength={100}
+                                        maxLength={MAX_FIELD_LENGTH}
                                     />
                                     <Form.Control.Feedback type="invalid">
                                         {formErrors.department}
@@ -721,7 +734,7 @@ const ResponderManagement = () => {
                                         onChange={handleInputChange}
                                         isInvalid={!!formErrors.name}
                                         placeholder="Enter responder name"
-                                        maxLength={100}
+                                        maxLength={MAX_FIELD_LENGTH}
                                     />
                                     <Form.Control.Feedback type="invalid">
                                         {formErrors.name}
@@ -740,7 +753,7 @@ const ResponderManagement = () => {
                                         onChange={handleInputChange}
                                         isInvalid={!!formErrors.role}
                                         placeholder="Enter role"
-                                        maxLength={100}
+                                        maxLength={MAX_FIELD_LENGTH}
                                     />
                                     <Form.Control.Feedback type="invalid">
                                         {formErrors.role}
@@ -759,7 +772,7 @@ const ResponderManagement = () => {
                                         onChange={handleInputChange}
                                         isInvalid={!!formErrors.contactInfo}
                                         placeholder="Enter contact info"
-                                        maxLength={100}
+                                        maxLength={MAX_FIELD_LENGTH}
                                     />
                                     <Form.Control.Feedback type="invalid">
                                         {formErrors.contactInfo}
@@ -776,7 +789,7 @@ const ResponderManagement = () => {
                                         onChange={handleInputChange}
                                         isInvalid={!!formErrors.department}
                                         placeholder="Enter department"
-                                        maxLength={100}
+                                        maxLength={MAX_FIELD_LENGTH}
                                     />
                                     <Form.Control.Feedback type="invalid">
                                         {formErrors.department}
