@@ -14,6 +14,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import StatusBadge from '../components/StatusBadge';
 import DashboardHeader from '../components/DashboardHeader';
 import { StatisticsCards, DetailedStatistics } from '../components/StatisticsCards';
+import ResponderManagement from '../components/ResponderManagement';
 import { FaList, FaChartBar, FaFilter, FaUsers } from 'react-icons/fa';
 
 const ResponderDashboard = () => {
@@ -281,13 +282,13 @@ const ResponderDashboard = () => {
                     </Row>
                 )}
 
-                {/* Responders List - Shown when button clicked */}
+                {/* Responders Management - Shown when button clicked */}
                 {showResponders && (
                     <Row className="mb-4">
                         <Col>
                             <Card className="shadow">
                                 <Card.Header className="d-flex justify-content-between align-items-center bg-success text-white">
-                                    <h5 className="mb-0">👥 Active Responders ({responders.length})</h5>
+                                    <h5 className="mb-0">👥 Responder Management</h5>
                                     <Button 
                                         variant="outline-light" 
                                         size="sm"
@@ -296,31 +297,8 @@ const ResponderDashboard = () => {
                                         Close
                                     </Button>
                                 </Card.Header>
-                                <Card.Body>
-                                    <Table responsive striped hover>
-                                        <thead className="table-light">
-                                            <tr>
-                                                <th>Name</th>
-                                                <th>Role</th>
-                                                <th>Contact</th>
-                                                <th>Actions Taken</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {responders.map(responder => (
-                                                <tr key={responder.ResponderID}>
-                                                    <td><strong>{responder.Name}</strong></td>
-                                                    <td>{responder.Role}</td>
-                                                    <td>{responder.ContactInfo}</td>
-                                                    <td>
-                                                        <Badge bg="info">
-                                                            {responder.ActionCount || 0} actions
-                                                        </Badge>
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </Table>
+                                <Card.Body className="p-0">
+                                    <ResponderManagement />
                                 </Card.Body>
                             </Card>
                         </Col>

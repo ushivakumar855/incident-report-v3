@@ -121,3 +121,121 @@ exports.createResponder = async (req, res, next) => {
         next(error);
     }
 };
+
+// @desc    Update responder
+// @route   PUT /api/responders/:id
+// @access  Protected (Admin)
+exports.updateResponder = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        console.log(`📝 [RESPONDER] Updating responder #${id}...`);
+        
+        const { name, role, contactInfo, department, isAvailable } = req.body;
+        
+        // Check if responder exists
+        const [existing] = await db.query(
+            'SELECT ResponderID FROM responders WHERE ResponderID = ?',
+            [id]
+        );
+        
+        if (existing.length === 0) {
+            console.log(`❌ [NOT FOUND] Responder #${id} not found`);
+            return res.status(404).json({
+                status: 'error',
+                message: 'Responder not found'
+            });
+        }
+        
+        // Build update query dynamically
+        const updates = [];
+        const values = [];
+        
+        if (name !== undefined) {
+            updates.push('Name = ?');
+            values.push(name);
+        }
+        if (role !== undefined) {
+            updates.push('Role = ?');
+            values.push(role);
+        }
+        if (contactInfo !== undefined) {
+            updates.push('ContactInfo = ?');
+            values.push(contactInfo);
+        }
+        if (department !== undefined) {
+            updates.push('Department = ?');
+            values.push(department);
+        }
+        if (isAvailable !== undefined) {
+            updates.push('IsAvailable = ?');
+            values.push(isAvailable);
+        }
+        
+        if (updates.length === 0) {
+            console.log('❌ [VALIDATION] No fields to update');
+            return res.status(400).json({
+                status: 'error',
+                message: 'No fields to update'
+            });
+        }
+        
+        values.push(id);
+        
+        await db.query(
+            `UPDATE responders SET ${updates.join(', ')} WHERE ResponderID = ?`,
+            values
+        );
+        
+        console.log(`✅ [UPDATED] Responder #${id} updated successfully`);
+        
+        const [updatedResponder] = await db.query(
+            'SELECT * FROM responders WHERE ResponderID = ?',
+            [id]
+        );
+        
+        res.status(200).json({
+            status: 'success',
+            message: 'Responder updated successfully',
+            data: updatedResponder[0]
+        });
+    } catch (error) {
+        console.error('❌ [ERROR] Error in updateResponder:', error);
+        next(error);
+    }
+};
+
+// @desc    Delete responder
+// @route   DELETE /api/responders/:id
+// @access  Protected (Admin)
+exports.deleteResponder = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        console.log(`🗑️ [RESPONDER] Deleting responder #${id}...`);
+        
+        // Check if responder exists
+        const [existing] = await db.query(
+            'SELECT ResponderID FROM responders WHERE ResponderID = ?',
+            [id]
+        );
+        
+        if (existing.length === 0) {
+            console.log(`❌ [NOT FOUND] Responder #${id} not found`);
+            return res.status(404).json({
+                status: 'error',
+                message: 'Responder not found'
+            });
+        }
+        
+        await db.query('DELETE FROM responders WHERE ResponderID = ?', [id]);
+        
+        console.log(`✅ [DELETED] Responder #${id} deleted successfully`);
+        
+        res.status(200).json({
+            status: 'success',
+            message: 'Responder deleted successfully'
+        });
+    } catch (error) {
+        console.error('❌ [ERROR] Error in deleteResponder:', error);
+        next(error);
+    }
+};

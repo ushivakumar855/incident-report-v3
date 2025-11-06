@@ -149,6 +149,16 @@ export const responderAPI = {
     create: (data) => {
         return api.post('/responders', data);
     },
+
+    // Update responder
+    update: (id, data) => {
+        return api.put(`/responders/${id}`, data);
+    },
+
+    // Delete responder
+    delete: (id) => {
+        return api.delete(`/responders/${id}`);
+    },
 };
 
 // =============================================
