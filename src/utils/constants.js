@@ -9,7 +9,7 @@ export const REPORT_STATUS_OPTIONS = [
     { value: 'Pending', label: 'Pending' },
     { value: 'In Progress', label: 'In Progress' },
     { value: 'Resolved', label: 'Resolved' },
-    { value: 'Closed', label: 'Closed' }
+    // { value: 'Closed', label: 'Closed' }
 ];
 
 // Report Status Options for Responder (no 'All' option)
@@ -17,7 +17,7 @@ export const RESPONDER_STATUS_OPTIONS = [
     { value: 'Pending', label: 'Pending' },
     { value: 'In Progress', label: 'In Progress' },
     { value: 'Resolved', label: 'Resolved' },
-    { value: 'Closed', label: 'Closed' }
+    // { value: 'Closed', label: 'Closed' }
 ];
 
 // Priority Options

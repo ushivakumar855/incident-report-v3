@@ -42,8 +42,8 @@ export const getStatusColor = (status) => {
         'Pending': 'warning',
         'In Progress': 'info',
         'Resolved': 'success',
-        'Closed': 'secondary',
-        'Rejected': 'danger',
+        // 'Closed': 'secondary',
+        // 'Rejected': 'danger',
     };
     return colors[status] || 'primary';
 };
@@ -102,7 +102,7 @@ export const showErrorToast = (message) => {
 };
 
 // Export all statuses
-export const STATUSES = ['Pending', 'In Progress', 'Resolved', 'Closed', 'Rejected'];
+export const STATUSES = ['Pending', 'In Progress', 'Resolved'];
 
 // Export all priorities
 export const PRIORITIES = ['Low', 'Medium', 'High', 'Critical'];

@@ -20,12 +20,11 @@ exports.getAllResponders = async (req, res, next) => {
                 r.ContactInfo,
                 r.Department,
                 r.IsAvailable,
-                r.TotalResolved,
                 COUNT(a.ActionID) AS ActionCount,
                 fn_GetResponderScore(r.ResponderID) AS PerformanceScore
             FROM responders r
             LEFT JOIN actionstaken a ON r.ResponderID = a.ResponderID
-            GROUP BY r.ResponderID, r.Name, r.Role, r.ContactInfo, r.Department, r.IsAvailable, r.TotalResolved
+            GROUP BY r.ResponderID, r.Name, r.Role, r.ContactInfo, r.Department, r.IsAvailable
             ORDER BY r.Name
         `);
         

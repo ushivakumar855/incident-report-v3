@@ -306,11 +306,20 @@ exports.updateReportStatus = async (req, res, next) => {
             console.log('✅ [STORED PROCEDURE] sp_AssignResponder executed successfully');
             console.log('✅ [TRIGGER] trg_AfterUpdateReport fired - Status change logged in audit_log');
         } else {
-            await db.query(
-                'UPDATE reports SET Status = ? WHERE ReportID = ?',
-                [status, id]
-            );
-            console.log(`✅ [UPDATE] Status updated from "${oldStatus}" to "${status}"`);
+            // Update status and set ResolvedAt if status is Resolved
+            if (status === 'Resolved') {
+                await db.query(
+                    'UPDATE reports SET Status = ?, ResolvedAt = NOW() WHERE ReportID = ?',
+                    [status, id]
+                );
+                console.log(`✅ [UPDATE] Status updated from "${oldStatus}" to "${status}" and ResolvedAt timestamp set`);
+            } else {
+                await db.query(
+                    'UPDATE reports SET Status = ? WHERE ReportID = ?',
+                    [status, id]
+                );
+                console.log(`✅ [UPDATE] Status updated from "${oldStatus}" to "${status}"`);
+            }
             console.log('✅ [TRIGGER] trg_AfterUpdateReport fired - Status change logged in audit_log');
             
             // Check if trigger for resolving fired

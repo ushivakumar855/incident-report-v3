@@ -123,7 +123,7 @@ const ReportDetails = () => {
             {/* Report Header */}
             <Card className="mb-4 shadow">
                 <Card.Header className="bg-primary text-white d-flex justify-content-between align-items-center">
-                    <h3 className="mb-0">��� Report #{report.ReportID}</h3>
+                    <h3 className="mb-0">Report #{report.ReportID}</h3>
                     <StatusBadge status={report.Status} />
                 </Card.Header>
                 <Card.Body>
@@ -190,7 +190,7 @@ const ReportDetails = () => {
             {/* Actions Section */}
             <Card className="mb-4 shadow">
                 <Card.Header className="bg-info text-white d-flex justify-content-between align-items-center">
-                    <h4 className="mb-0">��� Actions Taken ({report.actions?.length || 0})</h4>
+                    <h4 className="mb-0">Actions Taken ({report.actions?.length || 0})</h4>
                     <Button 
                         variant="light" 
                         size="sm"

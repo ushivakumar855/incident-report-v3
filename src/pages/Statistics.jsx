@@ -46,7 +46,7 @@ const Statistics = () => {
 
     return (
         <Container className="my-5">
-            <h2 className="mb-4">��� System Statistics</h2>
+            <h2 className="mb-4">System Statistics</h2>
 
             {/* Overview Cards */}
             <Row className="mb-4">
@@ -91,7 +91,7 @@ const Statistics = () => {
             {/* Status Distribution */}
             <Card className="mb-4 shadow">
                 <Card.Header className="bg-primary text-white">
-                    <h5 className="mb-0">��� Reports by Status</h5>
+                    <h5 className="mb-0">Reports by Status</h5>
                 </Card.Header>
                 <Card.Body>
                     <Table striped bordered hover responsive>
@@ -128,7 +128,7 @@ const Statistics = () => {
             {/* Category Distribution */}
             <Card className="shadow">
                 <Card.Header className="bg-success text-white">
-                    <h5 className="mb-0">��� Reports by Category</h5>
+                    <h5 className="mb-0">Reports by Category</h5>
                 </Card.Header>
                 <Card.Body>
                     <Table striped bordered hover responsive>
@@ -162,7 +162,7 @@ const Statistics = () => {
                 </Card.Body>
             </Card>
 
-            {/* Key Metrics */}
+            {/* Key Metrics
             <Row className="mt-4">
                 <Col md={6}>
                     <Card className="shadow">
@@ -215,7 +215,7 @@ const Statistics = () => {
                         </Card.Body>
                     </Card>
                 </Col>
-            </Row>
+            </Row> */}
         </Container>
     );
 };

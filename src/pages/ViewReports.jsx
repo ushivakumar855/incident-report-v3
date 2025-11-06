@@ -71,7 +71,7 @@ const ViewReports = () => {
 
     return (
         <Container className="my-5">
-            <h2 className="mb-4">��� All Reports</h2>
+            <h2 className="mb-4">All Reports</h2>
 
             <FilterBar 
                 filters={filters}

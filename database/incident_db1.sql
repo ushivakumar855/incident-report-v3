@@ -30,7 +30,7 @@ CREATE TABLE categories (
     INDEX idx_category_name (Name)
 ) ENGINE=InnoDB;
 
--- 3. RESPONDERS TABLE (Entity 3)
+-- 3. RESPONDERS TABLE (Entity 3) - TotalResolved column REMOVED
 CREATE TABLE responders (
     ResponderID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
@@ -38,7 +38,6 @@ CREATE TABLE responders (
     ContactInfo VARCHAR(100),
     Department VARCHAR(100),
     IsAvailable BOOLEAN DEFAULT TRUE,
-    TotalResolved INT DEFAULT 0,
     CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_responder_name (Name),
     INDEX idx_responder_role (Role)
@@ -84,8 +83,6 @@ CREATE TABLE audit_log (
     TableName VARCHAR(50),
     Operation ENUM('INSERT', 'UPDATE', 'DELETE'),
     RecordID INT,
-    ChangedBy INT,
-    ChangedByType ENUM('USER', 'RESPONDER'),
     ChangeDescription TEXT,
     Timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_table_operation (TableName, Operation)
@@ -186,7 +183,7 @@ BEGIN
     FROM reports;
 END //
 
--- Procedure 5: Resolve Report
+-- Procedure 5: Resolve Report - TotalResolved update REMOVED
 CREATE PROCEDURE sp_ResolveReport(
     IN p_ReportID INT,
     IN p_ResponderID INT,
@@ -200,10 +197,6 @@ BEGIN
     
     INSERT INTO actionstaken (ReportID, ResponderID, ActionDescription)
     VALUES (p_ReportID, p_ResponderID, p_ResolutionNotes);
-    
-    UPDATE responders 
-    SET TotalResolved = TotalResolved + 1 
-    WHERE ResponderID = p_ResponderID;
     
     SELECT 'Report resolved successfully' AS Message;
 END //
@@ -304,7 +297,7 @@ BEGIN
             CONCAT('Report created - Priority: ', NEW.Priority, ', Status: ', NEW.Status));
 END //
 
--- Trigger 3: After Update on Reports (Log status changes)
+-- Trigger 3: After Update on Reports (Log status changes) - TotalResolved update REMOVED
 CREATE TRIGGER trg_AfterUpdateReport
 AFTER UPDATE ON reports
 FOR EACH ROW
@@ -313,12 +306,6 @@ BEGIN
         INSERT INTO audit_log (TableName, Operation, RecordID, ChangeDescription)
         VALUES ('reports', 'UPDATE', NEW.ReportID, 
                 CONCAT('Status changed from ', OLD.Status, ' to ', NEW.Status));
-    END IF;
-    
-    IF NEW.Status = 'Resolved' AND OLD.Status != 'Resolved' THEN
-        UPDATE responders 
-        SET TotalResolved = TotalResolved + 1 
-        WHERE ResponderID = NEW.ResponderID;
     END IF;
 END //
 
@@ -549,19 +536,19 @@ LEFT JOIN users u ON r.UserID = u.UserID
 LEFT JOIN responders resp ON r.ResponderID = resp.ResponderID
 WHERE r.Status IN ('Pending', 'In Progress', 'Under Review');
 
--- View 2: Responder Workload
+-- View 2: Responder Workload - TotalResolved reference REMOVED
 CREATE VIEW vw_ResponderWorkload AS
 SELECT 
     r.ResponderID,
     r.Name,
     r.Role,
     COUNT(rep.ReportID) AS ActiveReports,
-    r.TotalResolved,
+    (SELECT COUNT(*) FROM reports WHERE ResponderID = r.ResponderID AND Status = 'Resolved') AS TotalResolved,
     fn_GetResponderScore(r.ResponderID) AS PerformanceScore
 FROM responders r
 LEFT JOIN reports rep ON r.ResponderID = rep.ResponderID 
     AND rep.Status IN ('Pending', 'In Progress', 'Under Review')
-GROUP BY r.ResponderID, r.Name, r.Role, r.TotalResolved;
+GROUP BY r.ResponderID, r.Name, r.Role;
 
 -- ============================================
 -- INDEXES FOR PERFORMANCE
