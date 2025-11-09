@@ -9,6 +9,7 @@ const {
     getReportById,
     createReport,
     updateReportStatus,
+    updateReport,
     deleteReport,
     getReportsByStatus,
     getReportStats
@@ -24,6 +25,7 @@ router.get('/:id', getReportById);
 router.post('/', createReport);
 
 // PUT routes
+router.put('/edit/:id', updateReport);
 router.put('/:id', updateReportStatus);
 
 // DELETE routes

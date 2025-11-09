@@ -354,6 +354,82 @@ exports.updateReportStatus = async (req, res, next) => {
     }
 };
 
+// @desc    Update report details (Description, Location, Priority)
+// @route   PUT /api/reports/edit/:id
+// @access  Protected (User/Admin)
+exports.updateReport = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { description, location, priority } = req.body;
+        
+        console.log(`✏️ [UPDATE] Attempting to update report #${id}...`);
+        
+        // Validate required fields
+        if (!description || !location || !priority) {
+            console.log('❌ [VALIDATION] Missing required fields');
+            return res.status(400).json({
+                status: 'error',
+                message: 'Description, Location, and Priority are required'
+            });
+        }
+        
+        // Check if report exists
+        const [reports] = await db.query(
+            'SELECT * FROM reports WHERE ReportID = ?',
+            [id]
+        );
+        
+        if (reports.length === 0) {
+            console.log(`❌ [NOT FOUND] Report #${id} not found`);
+            return res.status(404).json({
+                status: 'error',
+                message: 'Report not found'
+            });
+        }
+        
+        // Only allow editing of pending/draft reports
+        const currentReport = reports[0];
+        if (currentReport.Status !== 'Pending' && currentReport.Status !== 'Draft') {
+            console.log(`❌ [VALIDATION] Cannot edit report with status "${currentReport.Status}"`);
+            return res.status(400).json({
+                status: 'error',
+                message: `Cannot edit reports with status "${currentReport.Status}". Only Pending or Draft reports can be edited.`
+            });
+        }
+        
+        console.log('🔄 [UPDATE] Executing update query...');
+        // Update report details
+        await db.query(
+            'UPDATE reports SET Description = ?, Location = ?, Priority = ? WHERE ReportID = ?',
+            [description, location, priority, id]
+        );
+        console.log(`✅ [UPDATE] Report #${id} updated successfully`);
+        
+        // Get updated report
+        const [updatedReport] = await db.query(`
+            SELECT 
+                r.*,
+                COALESCE(u.Pseudonym, 'Anonymous') AS ReporterName,
+                c.Name AS CategoryName,
+                resp.Name AS ResponderName
+            FROM reports r
+            LEFT JOIN users u ON r.UserID = u.UserID
+            INNER JOIN categories c ON r.CategoryID = c.CategoryID
+            LEFT JOIN responders resp ON r.ResponderID = resp.ResponderID
+            WHERE r.ReportID = ?
+        `, [id]);
+        
+        res.status(200).json({
+            status: 'success',
+            message: 'Report updated successfully',
+            data: updatedReport[0]
+        });
+    } catch (error) {
+        console.error('❌ [ERROR] Error in updateReport:', error);
+        next(error);
+    }
+};
+
 // @desc    Delete report
 // @route   DELETE /api/reports/:id
 // @access  Protected (Admin)

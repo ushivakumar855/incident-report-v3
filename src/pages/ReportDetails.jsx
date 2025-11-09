@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Container, Card, Row, Col, Badge, Button, Alert, ListGroup, Form } from 'react-bootstrap';
+import { Container, Card, Row, Col, Badge, Button, Alert, ListGroup, Form, Modal } from 'react-bootstrap';
 import { reportAPI, actionAPI, responderAPI } from '../services/api';
 import { formatDate, handleAPIError, showSuccessToast, showErrorToast } from '../utils/helpers';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -21,9 +21,15 @@ const ReportDetails = () => {
     const [responders, setResponders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showActionForm, setShowActionForm] = useState(false);
+    const [showEditModal, setShowEditModal] = useState(false);
     const [actionForm, setActionForm] = useState({
         responderId: '',
         actionDescription: ''
+    });
+    const [editForm, setEditForm] = useState({
+        description: '',
+        location: '',
+        priority: ''
     });
 
     useEffect(() => {
@@ -52,6 +58,38 @@ const ReportDetails = () => {
         try {
             await reportAPI.updateStatus(id, newStatus);
             showSuccessToast('Report status updated successfully');
+            fetchData();
+        } catch (error) {
+            showErrorToast(handleAPIError(error));
+        }
+    };
+
+    const handleOpenEditModal = () => {
+        if (report) {
+            setEditForm({
+                description: report.Description || '',
+                location: report.Location || '',
+                priority: report.Priority || 'Medium'
+            });
+            setShowEditModal(true);
+        }
+    };
+
+    const handleSaveReport = async () => {
+        try {
+            if (!editForm.description || !editForm.location || !editForm.priority) {
+                showErrorToast('Please fill in all fields');
+                return;
+            }
+
+            await reportAPI.update(id, {
+                description: editForm.description,
+                location: editForm.location,
+                priority: editForm.priority
+            });
+
+            showSuccessToast('Report updated successfully');
+            setShowEditModal(false);
             fetchData();
         } catch (error) {
             showErrorToast(handleAPIError(error));
@@ -110,7 +148,8 @@ const ReportDetails = () => {
     const canDeleteReport = userRole === 'responder' && (report.Status === 'Resolved' || report.Status === 'Closed');
 
     return (
-        <Container className="my-5">
+        <>
+            <Container className="my-5">
             {/* Back Button */}
             <Button 
                 variant="outline-secondary" 
@@ -158,7 +197,15 @@ const ReportDetails = () => {
                     <p className="bg-light p-3 rounded">{report.Description}</p>
 
                     {/* Action Buttons */}
-                    <div className="d-flex gap-2">
+                    <div className="d-flex gap-2 flex-wrap">
+                        <Button 
+                            variant="warning" 
+                            size="sm"
+                            onClick={handleOpenEditModal}
+                            disabled={report.Status !== 'Pending' && report.Status !== 'Draft'}
+                        >
+                            <FaEdit /> Update Report
+                        </Button>
                         <Button 
                             variant="success" 
                             size="sm"
@@ -284,7 +331,69 @@ const ReportDetails = () => {
                     )}
                 </Card.Body>
             </Card>
-        </Container>
+            </Container>
+
+            {/* Edit Report Modal */}
+            <Modal show={showEditModal} onHide={() => setShowEditModal(false)} centered size="lg">
+            <Modal.Header closeButton>
+                <Modal.Title>Update Report #{report?.ReportID}</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+                <Form>
+                    <Form.Group className="mb-3">
+                        <Form.Label>Description</Form.Label>
+                        <Form.Control
+                            as="textarea"
+                            rows={4}
+                            value={editForm.description}
+                            onChange={(e) => setEditForm({
+                                ...editForm,
+                                description: e.target.value
+                            })}
+                            placeholder="Enter detailed description..."
+                        />
+                    </Form.Group>
+
+                    <Form.Group className="mb-3">
+                        <Form.Label>Location</Form.Label>
+                        <Form.Control
+                            type="text"
+                            value={editForm.location}
+                            onChange={(e) => setEditForm({
+                                ...editForm,
+                                location: e.target.value
+                            })}
+                            placeholder="Enter location..."
+                        />
+                    </Form.Group>
+
+                    <Form.Group className="mb-3">
+                        <Form.Label>Priority</Form.Label>
+                        <Form.Select
+                            value={editForm.priority}
+                            onChange={(e) => setEditForm({
+                                ...editForm,
+                                priority: e.target.value
+                            })}
+                        >
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </Form.Select>
+                    </Form.Group>
+                </Form>
+            </Modal.Body>
+            <Modal.Footer>
+                <Button variant="secondary" onClick={() => setShowEditModal(false)}>
+                    Cancel
+                </Button>
+                <Button variant="primary" onClick={handleSaveReport}>
+                    Save Changes
+                </Button>
+            </Modal.Footer>
+        </Modal>
+        </>
     );
 };
 

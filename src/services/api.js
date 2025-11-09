@@ -82,6 +82,11 @@ export const reportAPI = {
         return api.put(`/reports/${id}`, { status });
     },
 
+    // Update report
+    update: (id, data) => {
+        return api.put(`/reports/edit/${id}`, data);
+    },
+
     // Delete report
     delete: (id) => {
         return api.delete(`/reports/${id}`);
@@ -148,6 +153,16 @@ export const responderAPI = {
     // Create new responder
     create: (data) => {
         return api.post('/responders', data);
+    },
+
+    // Update responder
+    update: (id, data) => {
+        return api.put(`/responders/${id}`, data);
+    },
+
+    // Delete responder
+    delete: (id) => {
+        return api.delete(`/responders/${id}`);
     },
 };
 
