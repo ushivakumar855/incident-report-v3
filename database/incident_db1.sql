@@ -1,4 +1,4 @@
--- Create Database
+-- Create Database required for the Incident Reporting System
 DROP DATABASE IF EXISTS incident_db1;
 CREATE DATABASE incident_db1;
 USE incident_db1;
